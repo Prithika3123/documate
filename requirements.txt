@@ -1,0 +1,9 @@
+Flask
+PyMuPDF
+python-docx
+Pillow
+pytesseract
+requests
+pyttsx3
+rapidocr
+onnxruntime

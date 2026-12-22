@@ -1,0 +1,223 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>DOCUMATE</title>
+<style>
+:root{--bg:#eef1f6;--card:#fff;--ink:#17213a;--soft:#66708a;--line:#d8deea;--blue:#2f5bea;--tab:#f4b83f}
+.dark{--bg:#10172a;--card:#19223a;--ink:#e8ecf6;--soft:#9aa5c0;--line:#2c3856;--blue:#7d9bff}
+*{box-sizing:border-box}body{margin:0;font:15px/1.5 "Segoe UI",system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+button,input,select{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:6px;padding:6px 10px}button{cursor:pointer}
+#app{display:grid;grid-template-columns:230px 1fr;min-height:100vh}aside{background:var(--card);padding:16px;border-right:1px solid var(--line)}
+aside button{display:block;width:100%;text-align:left;border:0;margin:2px 0}main{padding:20px;min-width:0}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:14px}#q{flex:1}
+.stats b{display:block;font-size:24px}.stats div{background:var(--card);border-top:4px solid var(--tab);padding:8px 18px}
+#drop{border:2px dashed var(--blue);padding:22px;text-align:center;border-radius:10px;transition:.2s}#drop.over{background:var(--card)}
+.doc{background:var(--card);border:1px solid var(--line);border-left:5px solid var(--tab);border-radius:6px;padding:10px 14px;margin:8px 0;overflow-wrap:anywhere}
+small{color:var(--soft)}.bar{height:8px;background:var(--blue);border-radius:4px;transition:width .4s}.charts{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:20px}
+#login{max-width:320px;margin:15vh auto;display:grid;gap:10px}[hidden]{display:none!important}
+@media(max-width:700px){ #app{grid-template-columns:1fr}}
+.hero{background:#1d2b64;color:#fff;border-radius:14px;padding:18px 22px;margin-bottom:16px;border-bottom:6px solid var(--tab)}.hero h2{margin:0}.hero button{color:#1d2b64;background:#fff}
+.desk{display:grid;grid-template-columns:220px 1fr;gap:18px;align-items:start}.book{display:block;width:100%;text-align:left;margin:8px 0;border-left:10px solid var(--tab);padding:12px}.book small{display:block}
+.paper{background:var(--card);border:1px solid var(--line);border-radius:4px;padding:24px 30px;font:17px/1.8 Georgia,serif;box-shadow:6px 6px 0 var(--line)}.paper li{margin:6px 0}.now{background:var(--tab);color:#17213a}
+.player{position:sticky;top:0;display:flex;flex-wrap:wrap;gap:8px;background:var(--bg);padding:8px 0}
+#toasts{position:fixed;right:16px;bottom:16px;display:grid;gap:8px;max-width:320px;z-index:9}#toasts div{background:var(--card);border-left:6px solid var(--tab);border-radius:8px;padding:12px;box-shadow:0 6px 24px #0004;cursor:pointer}
+@media(max-width:800px){.desk{grid-template-columns:1fr}}
+.big{font-size:26px;font-weight:700;color:var(--blue);margin:8px 0}
+.orb{width:54px;height:54px;border-radius:50%;border:0;padding:0;font-size:21px;color:#fff;background:conic-gradient(from 200deg,#2f5bea,#9b4dea,#f4b83f,#2f5bea);box-shadow:inset 0 0 0 3px #fff5}
+.orb:hover{transform:translateY(-3px)}.orb.x{background:#e5484d}.orb.on{animation:ring 1.2s infinite}
+@keyframes ring{0%{box-shadow:0 0 0 0 #9b4deaaa}100%{box-shadow:0 0 0 18px #9b4dea00}}
+.player{justify-content:center;align-items:center;gap:14px;border-radius:40px;padding:10px;background:var(--card);border:1px solid var(--line);z-index:2}
+.warn{border:3px solid #f76b15;border-radius:14px;background:var(--card);color:var(--ink);max-width:360px}
+@media(prefers-reduced-motion:reduce){.orb.on{animation:none}}
+.home{background:radial-gradient(circle at 90% 0,#f4b83f88,transparent 40%),linear-gradient(135deg,#1d2b64,#6b3fc4);color:#fff;border-radius:24px;padding:36px 28px;margin-bottom:14px}
+.home h1{margin:0;font-size:clamp(26px,4vw,40px);line-height:1.15}.chip{border-radius:30px;background:#ffffff22;color:#fff;border-color:#fff6}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:18px}.tiles button{text-align:left;padding:16px;border-radius:18px}
+.tiles button:hover{border-color:var(--blue)}.tiles i{font-size:30px;font-style:normal}.tiles b,.tiles span{display:block}.tiles span{color:var(--soft);font-size:13px}
+#q{border-radius:30px;padding:14px 20px;border:2px solid var(--blue)}
+.ans{background:var(--card);border:1px solid var(--line);border-top:6px solid #9b4dea;border-radius:18px;padding:16px 20px;margin:12px 0}
+.acts,.player{display:flex;gap:26px;justify-content:center;padding-bottom:24px!important}
+.orb{position:relative}.orb[title]::after{content:attr(title);position:absolute;top:100%;left:50%;transform:translateX(-50%);margin-top:4px;font-size:11px;color:var(--ink);white-space:nowrap}
+</style><body>
+<form id="login" hidden><h2>DOCUMATE</h2><input id="email" type="email" placeholder="Email" required><input id="pw" type="password" placeholder="Password (8+ characters)" required minlength="8"><button value="login">Log in</button><button value="register">Create account</button></form>
+<div id="app" hidden><aside><h3>DOCUMATE</h3><button onclick="view({})">All documents</button><button onclick="view({fav:1})">Favourites</button><button onclick="api('/api/samples','POST').then(()=>view({}),load)">➕ Add sample documents</button><button data-page="assistant" onclick="go('assistant')">🤖 AI assistant</button><button data-page="search" onclick="go('search')">🔍 Smart search</button><button data-page="classes" onclick="go('classes')">🗂️ Auto classification</button><button data-page="dupes" onclick="go('dupes')">♊ Duplicates</button><button data-page="radar" onclick="go('radar')">📡 Expiry radar</button><button data-page="reminders" onclick="go('reminders')">🔔 Expiry reminders</button><button data-page="reader" onclick="go('reader')">📖 File reader</button><button onclick="newFolder()">+ New folder</button><div id="folders"></div><button onclick="document.body.classList.toggle('dark')">Light / dark</button><button onclick="api('/api/logout','POST').then(()=>location.reload())">Log out</button></aside>
+<main><div class="row top"><input id="q" placeholder="Ask: What is my CGPA in marksheet?"><button onclick="search()">Search</button><button class="orb" onclick="voice('q',search,this)" title="Speak to search" aria-label="Speak to search">🎤</button></div>
+<section class="home docs"><h1>Ask your documents anything</h1><p>Type or speak a question above, or try one of these.</p><div class="row"><button class="chip" onclick="tryAsk('What is my CGPA in marksheet?')">What is my CGPA in marksheet?</button><button class="chip" onclick="tryAsk('Registration number in ID card')">Registration number in ID card</button><button class="chip" onclick="tryAsk('Summarize my project report')">Summarize my project report</button></div></section><div class="tiles docs"><button onclick="go('assistant')"><i>🤖</i><b>Ask AI</b><span>Get answers without opening files</span></button><button onclick="go('reader')"><i>📖</i><b>File reader</b><span>Read or listen to any file</span></button><button onclick="go('radar')"><i>📡</i><b>Expiry radar</b><span>See what expires soon</span></button><button onclick="go('dupes')"><i>♊</i><b>Duplicates</b><span>Spot repeated files</span></button></div>
+<div class="search" hidden><p>Ask a full question, such as "What is my CGPA in marksheet?" You get the answer first, then the matching files.</p><div id="found"></div></div>
+<div class="row docs"><select id="ext"><option value="">Any type</option></select><select id="category"><option value="">Any category</option></select><label>Since <input type="date" id="since"></label></div>
+<div class="row stats docs" id="stats"></div><label class="docs" id="drop" style="display:block">Drop files here or click to upload (16 MB each)<input type="file" id="pick" multiple hidden accept=".zip,.pdf,.doc,.docx,.txt,.jpg,.jpeg,.png"></label>
+<div class="reminders" hidden><h3>Expiry reminders</h3><div class="row"><label>Remind me <select id="lead"><option>7</option><option>15</option><option selected>30</option><option>60</option></select> days before expiry</label></div><div class="row"><button onclick="notifyOn()">🔔 Turn on notifications</button><button onclick="testNote()">Send a test notification</button><small class="nstat"></small></div><div id="due"></div></div>
+<div class="reader" hidden><div class="hero"><h2>Reading desk</h2><p>Pick any file: PDF, Word, text, photo or zip. See the main points in simple words, or sit back and listen.</p><div class="row"><button onclick="$('pick').click()">⬆ Upload any file</button><button onclick="readDocs()">Read all files</button></div></div><div class="desk"><div id="pdfs"></div><div id="summary"><p class="paper">Choose a PDF from your shelf to start.</p></div></div></div>
+<div class="assistant" hidden><h3>AI document assistant</h3><p>Type a document name or a question. Answers come straight from your files, so you do not need to open them.</p><div class="row"><select id="who"></select><input id="ques" style="flex:1" placeholder="What is my CGPA in 2nd sem marksheet?"><button onclick="askAll()">Ask</button><button class="orb" onclick="voice('ques',askAll,this)" title="Speak your question" aria-label="Speak your question">🎤</button></div><div id="chat"></div></div>
+<div class="classes" hidden><h3>Automatic classification</h3><p>Each upload is sorted by the words in it.</p><div id="groups"></div></div>
+<div class="dupes" hidden><h3>Duplicate documents</h3><div id="dups"></div></div>
+<div class="radar" hidden><div class="row"><button onclick="notifyOn()">🔔 Turn on notifications</button><button onclick="testNote()">Send a test notification</button><small class="nstat"></small></div><div id="radar"></div></div><div class="docs search" id="list"></div><div class="charts docs" id="charts"></div></main></div>
+<script>
+const synth=window.speechSynthesis||{cancel(){},pause(){},resume(){},paused:false,speak(){alert('This browser cannot read aloud. Open the site in Chrome or Edge.')}};
+const Utter=window.SpeechSynthesisUtterance||function(){};
+const $=id=>document.getElementById(id), CATS=['Education','Personal','Finance','Certificates','Projects','Others'];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+let filter={}, folders=[], docs=[], seq=0, timer;
+function radar(list){
+  const items=list.map(x=>({...x,days:Math.ceil((new Date(x.expiry+'T23:59:59')-Date.now())/864e5)-1})).sort((a,b)=>a.days-b.days);
+  const tone=n=>n<0?['#e5484d','Expired '+-n+' days ago']:n<=30?['#f76b15',n+' days left']:n<=90?['#e2a400',n+' days left']:['#30a46c',n+' days left'];
+  const dots=items.map((x,i)=>{const r=12+Math.min(Math.max(x.days,0),365)/365*78,a=i*2.4;return `<circle cx="${100+r*Math.cos(a)}" cy="${100+r*Math.sin(a)}" r="6" fill="${tone(x.days)[0]}"><title>${esc(x.name)}</title></circle>`}).join('');
+  $('radar').innerHTML='<h3>Expiry radar</h3>'+(items.length?`<div class="row"><svg viewBox="0 0 200 200" width="200" role="img" aria-label="Expiry radar: dots nearer the centre expire sooner" fill="none" stroke="var(--line)">${[18,32,95].map(r=>`<circle cx="100" cy="100" r="${r}"/>`).join('')}<g stroke="none">${dots}</g></svg><div>${items.map(x=>`<p><b style="color:${tone(x.days)[0]}">●</b> ${esc(x.name)}<br><small>${x.expiry}, ${tone(x.days)[1]}</small></p>`).join('')}</div></div>`:'<p>No expiry dates found yet.</p>');
+}
+async function api(url,method='GET',body){
+  const form=body instanceof FormData, h={'X-App':'1'}; if(body&&!form)h['Content-Type']='application/json';
+  const r=await fetch(url,{method,headers:h,body:form?body:body&&JSON.stringify(body)});
+  const j=await r.json().catch(()=>({error:'Request failed'}));
+  if(!r.ok)throw Object.assign(new Error(j.error),{status:r.status}); return j;
+}
+addEventListener('unhandledrejection',e=>alert(e.reason.message));
+async function load(){
+  const p=new URLSearchParams(filter); ['q','ext','category','since'].forEach(k=>$(k).value&&p.set(k,$(k).value));
+  const mine=++seq;
+  let d; try{d=await api('/api/data?'+p)}catch(e){if(e.status==401){$('login').hidden=false;$('app').hidden=true;return}throw e}
+  if(mine!==seq)return;
+  $('login').hidden=true;$('app').hidden=false; docs=d.docs; folders=d.folders;
+  $('stats').innerHTML=Object.entries({Documents:d.total,Folders:folders.length,'Storage used':(d.used/1048576).toFixed(1)+' / '+d.quota/1048576+' MB',Favourites:d.favourites,Duplicates:d.duplicates}).map(([k,v])=>`<div><b>${v}</b>${k}</div>`).join('');
+  const tree=(parent,depth)=>folders.filter(f=>f.parent_id==parent).map(f=>`<div style="margin-left:${depth*12}px"><button onclick="view({folder_id:${f.id}})">📁 ${esc(f.name)}</button></div>`+tree(f.id,depth+1)).join('');
+  $('folders').innerHTML=tree(null,0)+(filter.folder_id?'<button onclick="newFolder(filter.folder_id)">+ Subfolder</button><button onclick="editFolder()">Rename folder</button><button onclick="delFolder()">Delete folder</button>':'');
+  radar(d.expiring);remind(d.expiring);
+  if(!dueList.length)$('due').innerHTML='<p>Nothing is due in this period.</p>';
+  const keep=$('who').value;$('who').innerHTML='<option value="">All documents</option>'+docs.map(x=>`<option value="${x.id}">${esc(x.name)}</option>`).join('');$('who').value=keep;
+  $('groups').innerHTML=CATS.map(c=>{const g=docs.filter(x=>x.category==c);return `<div class="doc"><b>${c} (${g.length})</b><br>${g.map(x=>esc(x.name)).join('<br>')}</div>`}).join('');
+  $('dups').innerHTML=(d.dupes||[]).map(g=>`<div class="doc"><b>Same content, ${g.length} copies</b>${g.map(x=>`<p>${esc(x.name)} <small>${x.created.slice(0,10)}</small> <button onclick="del(${x.id})">Delete</button></p>`).join('')}</div>`).join('')||'<p>No duplicates found. You are warned when you upload the same file twice.</p>';
+  $('pdfs').innerHTML='<b>Your shelf</b>'+(docs.map(x=>`<button class="book" onclick="summarise(${x.id})">${esc(x.name.replace(/\.\w+$/,'').replace(/[-_]/g,' '))}<small>${x.ext.toUpperCase()}, ${x.category}</small></button>`).join('')||'<p>No files yet.</p>');status();
+  $('list').innerHTML=(docs.length?'<h3>Documents, newest first</h3>':'<p>No documents found. Upload one or clear the filters.</p>')+docs.map(x=>`<div class="doc"><b>${esc(x.name)}</b><br><small>${x.category}, ${x.created.slice(0,10)}, quality: ${x.health}. Tags: ${esc(x.tags)}${x.snippet?'<br>Found: '+esc(x.snippet):''}${x.related.length?'. Related: '+esc(x.related.join(', ')):''}</small><div class="row" style="margin:6px 0 0"><button onclick="fav(${x.id})">${x.favourite?'★':'☆'}</button><a href="/file/${x.id}" target="_blank">Preview</a><a href="/file/${x.id}?download=1">Download</a><button onclick="readDocs(${x.id})">Read</button><button onclick="setExpiry(${x.id})">Expiry date</button><button onclick="rename(${x.id})">Rename</button><button onclick="ask(${x.id},'')">Summarize</button><button onclick="ask(${x.id})">Ask</button><button onclick="del(${x.id})">Delete</button><select onchange="patch(${x.id},{category:this.value})">${CATS.map(c=>`<option ${c==x.category?'selected':''}>${c}</option>`).join('')}</select><select onchange="patch(${x.id},{folder_id:this.value||null})"><option value="">No folder</option>${folders.map(f=>`<option value="${f.id}" ${f.id==x.folder_id?'selected':''}>${esc(f.name)}</option>`).join('')}</select></div></div>`).join('');
+  $('charts').innerHTML=[['File types',d.types],['Categories',d.categories],['Monthly uploads',d.months]].map(([t,o])=>`<div><h3>${t}</h3>${Object.entries(o).sort().map(([k,v])=>`${k}: ${v}<div class="bar" style="width:${v/d.total*100}%"></div>`).join('')}</div>`).join('');
+}
+$('login').onsubmit=async e=>{e.preventDefault();await api('/api/'+e.submitter.value,'POST',{email:$('email').value,password:$('pw').value});load()};
+CATS.forEach(c=>$('category').add(new Option(c)));['pdf','docx','doc','txt','jpg','jpeg','png'].forEach(c=>$('ext').add(new Option(c)));
+['ext','category','since'].forEach(k=>$(k).onchange=load);
+function search(){filter={};page('search');load();smart()}
+$('q').oninput=()=>{clearTimeout(timer);timer=setTimeout(search,250)};
+$('q').onkeydown=e=>{if(e.key=='Enter')search()};
+function page(p){[...document.querySelector('main').children].forEach(e=>e.hidden=!(e.classList.contains(p)||e.classList.contains('top')));document.querySelectorAll('[data-page]').forEach(b=>b.style.fontWeight=b.dataset.page==p?'bold':'')}
+function dupAsk(name){return new Promise(res=>{const d=document.createElement('dialog');d.className='warn';
+  d.innerHTML='<h2>⚠️ Duplicate found</h2><p></p><form method="dialog"><button value="">Cancel</button> <button value="1">Upload anyway</button></form>';
+  d.querySelector('p').textContent=name+' is already in your documents.';d.onclose=()=>{d.remove();res(d.returnValue=='1')};document.body.append(d);d.showModal()})}
+function announce(days){const l=docs.filter(x=>x.expiry&&daysLeft(x.expiry)<=days);
+  if(!l.length)return toast('Nothing expires in the next '+days+' days.');
+  l.forEach(x=>{const n=daysLeft(x.expiry);notify(x.name+(n<0?' has expired.':' expires in '+n+' days.'))})}
+function go(p){page(p);filter={};['q','ext','category','since'].forEach(k=>$(k).value='');load().then(()=>{if(p=='radar')announce(90);if(p=='reminders')announce(+$('lead').value)})}
+function closeDesk(){stopAudio();$('summary').innerHTML='<p class="paper">Choose a file from your shelf to start.</p>';document.querySelectorAll('.book').forEach(e=>e.style.background='')}
+function view(f){page('docs');filter=f;['q','ext','category','since'].forEach(k=>$(k).value='');load()}
+async function upload(files){
+  for(const file of files){const f=new FormData();f.append('file',file);if(filter.folder_id)f.append('folder_id',filter.folder_id);
+    try{const r=await api('/api/upload','POST',f);if(!$('pdfs').closest('.reader').hidden)await summarise(r.id)}catch(e){if(e.status!=409){alert(file.name+': '+e.message);continue}if(await dupAsk(file.name)){f.append('force','1');await api('/api/upload','POST',f)}}}
+  $('pick').value='';load();
+}
+$('pick').onchange=e=>upload(e.target.files);
+const drop=$('drop');drop.ondragover=e=>{e.preventDefault();drop.classList.add('over')};drop.ondragleave=()=>drop.classList.remove('over');
+drop.ondrop=e=>{e.preventDefault();drop.classList.remove('over');upload(e.dataTransfer.files)};
+const patch=(id,b)=>api('/api/docs/'+id,'PATCH',b).then(load);
+const fav=id=>patch(id,{favourite:docs.find(d=>d.id==id).favourite?0:1});
+function rename(id){const n=prompt('New name',docs.find(d=>d.id==id).name);if(n)patch(id,{name:n})}
+function del(id){if(confirm('Delete this document permanently?'))api('/api/docs/'+id,'DELETE').then(load)}
+async function ask(id,q){if(q===undefined){q=prompt('Your question about this document');if(!q)return}
+  if(confirm('The document text will be sent to Google Gemini. Continue?'))alert((await api(`/api/docs/${id}/ai`,'POST',{question:q})).answer)}
+function newFolder(parent){const name=prompt('Folder name');if(name)api('/api/folders','POST',{name,parent_id:parent}).then(load)}
+function editFolder(){const name=prompt('New folder name');if(name)api('/api/folders/'+filter.folder_id,'PATCH',{name}).then(load)}
+function delFolder(){api('/api/folders/'+filter.folder_id,'DELETE').then(()=>view({}))}
+function voice(target,run,btn){const S=window.SpeechRecognition||window.webkitSpeechRecognition;if(!S)return alert('Voice search needs Chrome or Edge.');
+  const r=new S();r.lang='en-IN';r.onresult=e=>{$(target).value=e.results[0][0].transcript;run()};btn.classList.add('on');r.onend=()=>btn.classList.remove('on');r.start()}
+const daysLeft=s=>Math.round((new Date(s+'T00:00')-new Date().setHours(0,0,0,0))/864e5);
+let dueList=[], sent={};
+try{sent=JSON.parse(localStorage.getItem('sent')||'{}')}catch(e){}
+function toast(t){let w=$('toasts');if(!w){w=document.createElement('div');w.id='toasts';document.body.append(w)}const d=document.createElement('div');d.textContent='🔔 '+t;d.onclick=()=>d.remove();w.append(d);setTimeout(()=>d.remove(),9000)}
+function notify(t){toast(t);if(window.Notification&&Notification.permission=='granted')new Notification('DOCUMATE',{body:t})}
+function alertDue(){const today=new Date().toDateString();dueList.forEach(x=>{const k=x.id+x.expiry;if(sent[k]==today)return;sent[k]=today;const n=daysLeft(x.expiry);notify(x.name+(n<0?' has expired.':n==0?' expires today.':' expires in '+n+' days.'))});try{localStorage.setItem('sent',JSON.stringify(sent))}catch(e){}}
+function status(){document.querySelectorAll('.nstat').forEach(e=>e.textContent=window.Notification&&Notification.permission=='granted'?'Browser notifications are on.':'Alerts show inside the app. Turn on to get browser alerts too.')}
+function testNote(){notify('This is a test. Your expiry alerts will look like this.')}
+setInterval(()=>{if(!$('app').hidden)load()},3600000);
+function remind(list){
+  dueList=list.filter(x=>daysLeft(x.expiry)<=+$('lead').value);
+  $('due').innerHTML=dueList.map(x=>{const n=daysLeft(x.expiry);return `<p class="doc">🔔 <b>${esc(x.name)}</b> ${n<0?'expired '+-n+' days ago':n==0?'expires today':'expires in '+n+' days'} <button onclick="calendar(${x.id})">Add to calendar</button></p>`}).join('');
+  alertDue();
+}
+$('lead').onchange=load;
+async function notifyOn(){if(window.Notification&&await Notification.requestPermission()=='granted'){sent={};status();load()}else alert('Notifications are blocked or not supported here.')}
+function calendar(id){
+  const x=dueList.find(d=>d.id==id), day=x.expiry.replace(/-/g,''), stamp=new Date().toISOString().replace(/[-:]|\.\d+/g,'');
+  const alarm=n=>['BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:Document expiry','TRIGGER:-P'+n+'D','END:VALARM'];
+  const ics=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//SmartDocs//EN','BEGIN:VEVENT','UID:doc'+id+'@smartdocs','DTSTAMP:'+stamp,'DTSTART;VALUE=DATE:'+day,'SUMMARY:Expires: '+x.name.replace(/[,;\\]/g,' '),...alarm(+$('lead').value),...alarm(1),'END:VEVENT','END:VCALENDAR'].join('\r\n');
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([ics],{type:'text/calendar'}));a.download='reminder.ics';a.click();
+}
+async function setExpiry(id){const v=prompt('Expiry date (YYYY-MM-DD). Leave empty to remove it.',docs.find(d=>d.id==id).expiry||'');if(v!==null)patch(id,{expiry:v||null})}
+async function readDocs(id){
+  const r=await api('/api/read'+(id?'?id='+id:'')), box=document.createElement('dialog');
+  box.style.cssText='width:min(700px,94%);max-height:85vh;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:8px';
+  box.innerHTML='<div class="row"><button class="orb" data-a="say" title="Listen" aria-label="Read aloud">▶</button><button class="orb" data-a="stop" title="Stop" aria-label="Stop">⏹</button><button class="orb x" data-a="close" title="Close" aria-label="Close">✕</button></div>'+(r.docs.map(d=>`<h3>${esc(d.name)}</h3><small>${d.words} words</small><p><b>Key lines</b></p><ul>${d.points.map(p=>`<li>${esc(p)}</li>`).join('')||'<li>No readable text.</li>'}</ul>${id?`<p><b>Full text</b></p><div style="white-space:pre-wrap">${esc(d.text)}</div>`:''}`).join('')||'<p>No files uploaded yet.</p>');
+  const close=()=>{synth.cancel();box.remove()};
+  box.onclick=e=>{const a=e.target.dataset.a;if(a=='close')close();if(a=='stop')synth.cancel();if(a=='say'){synth.cancel();const t=r.docs.map(d=>d.name+'. '+(id?d.text:d.points.join('. '))).join('. ');(t.match(/[\s\S]{1,200}(\s|$)|[\s\S]{1,200}/g)||[]).forEach(c=>{const u=new Utter(c);u.lang=/[\u0B80-\u0BFF]/.test(c)?'ta-IN':'en-IN';synth.speak(u)})}};
+  box.oncancel=close;document.body.append(box);box.showModal();
+}
+const norm=t=>t.toLowerCase().replace(/mark\s*sheet/g,'marksheet').replace(/\b2nd\b/g,'second').replace(/\b1st\b/g,'first').replace(/\b3rd\b/g,'third').replace(/\bsem\b/g,'semester');
+const toks=t=>norm(t).match(/[a-z0-9\u0B80-\u0BFF]{2,}/g)||[];
+const FIELDS=['cgpa','sgpa','registration number','register number','policy number','receipt number','roll number','amount','valid','grade','name','date'];
+const cache={};
+async function answer(question,id){
+  const all=(await api('/api/data')).docs.filter(d=>!id||d.id==id);
+  const read=await Promise.all(all.map(async d=>({...d,text:cache[d.id]??=(await api('/api/read?id='+d.id)).docs[0].text})));
+  const qw=toks(question).filter(w=>!['my','me','the','is','in','what','of','about','tell','show'].includes(w));
+  const score=d=>{const n=toks(d.name),b=toks(d.category+' '+d.text);return qw.reduce((t,w)=>t+(n.includes(w)?3:b.includes(w)?1:0),0)};
+  const best=read.map(d=>[score(d),d]).sort((a,b)=>b[0]-a[0])[0];
+  if(!best||!(best[0]||id))return{html:'<p>No matching document. Try "What is my CGPA in marksheet?"</p>',say:'No matching document.'};
+  const d=best[1], title=d.name.replace(/\.\w+$/,'').replace(/[-_]/g,' ');
+  const lines=d.text.split(/\n+/).map(l=>l.trim()).filter(l=>l&&l!='SAMPLE DOCUMENT');
+  const f=FIELDS.find(f=>norm(question).includes(f));let head='Summary of your '+title;
+  if(f){const m=d.text.match(new RegExp(f+'[^\\n:]{0,12}?(?:\\s*[:\\-]\\s*|\\s+is\\s+|\\s+)([\\w./-]*\\d[\\w./-]*)','i'));
+    const v=m?m[1].replace(/\.$/,''):lines.find(l=>l.toLowerCase().includes(f));
+    head=v?'Your '+f.toUpperCase()+' is '+v.replace(new RegExp('^'+f+'\\s*:?\\s*','i'),''):'I could not find '+f+' in '+title}
+  const short=(lines.length>2?lines.slice(1,4):lines).join(' ');
+  return{say:head+'. '+short,html:`<p class="big">${esc(head)}</p><p>${esc(short||'No readable text.')}</p><p><small>From ${esc(d.name)}</small></p><details><summary>Show all details</summary><ul>${lines.map(l=>`<li>${esc(l)}</li>`).join('')}</ul></details>`};
+}
+function card(question,a){
+  const e=document.createElement('div');e.className='ans';
+  e.innerHTML=`<small>${esc(question)}</small>${a.html}<div class="acts"><button class="orb" title="Listen">▶</button><button class="orb" title="Stop">⏹</button><button class="orb x" title="Close">✕</button></div>`;
+  const [play,stop,close]=e.querySelectorAll('.orb');
+  play.onclick=()=>{synth.cancel();const u=new Utter(a.say);u.lang='en-IN';u.onend=()=>play.classList.remove('on');play.classList.add('on');synth.speak(u)};
+  stop.onclick=()=>{synth.cancel();play.classList.remove('on')};
+  close.onclick=()=>{synth.cancel();e.remove()};
+  return e;
+}
+async function askAll(){
+  const question=$('ques').value.trim();if(!question)return;$('ques').value='';
+  $('chat').prepend(card(question,await answer(question,+$('who').value)));
+}
+let asked=0;
+async function smart(){
+  const question=$('q').value.trim(),mine=++asked;$('found').innerHTML='';
+  if(question.length<4)return;
+  const a=await answer(question);if(mine==asked)$('found').replaceChildren(card(question,a));
+}
+function tryAsk(t){$('q').value=t;search()}
+$('ques').onkeydown=e=>{if(e.key=='Enter')askAll()};
+const EASY={utilize:'use',utilise:'use',commence:'start',terminate:'end',purchase:'buy',obtain:'get',require:'need',requires:'needs',assist:'help',prior:'before',hence:'so',therefore:'so',approximately:'about',sufficient:'enough',demonstrate:'show',additional:'more',methodology:'method',objective:'goal',abstract:'overview'};
+const easy=t=>t.replace(/[A-Za-z]+/g,w=>{const n=EASY[w.toLowerCase()];return n?(w[0]==w[0].toUpperCase()?n[0].toUpperCase()+n.slice(1):n):w});
+let lines=[];
+async function summarise(id){
+  stopAudio();$('summary').innerHTML='<p class="paper">Opening…</p>';$('summary').scrollIntoView({behavior:'smooth'});const d=(await api('/api/read?id='+id)).docs[0], cat=(docs.find(x=>x.id==id)||{}).category;
+  const all=d.text.split(/\n+|(?<=[.!?])\s+/).map(l=>l.trim()).filter(l=>l.split(' ').length>2&&l!='SAMPLE DOCUMENT');
+  if(!all.length){$('summary').innerHTML='<p class="paper">I could not read any text in this file. It may be password protected, damaged or a very unclear scan. For scans, run pip install -r requirements.txt once and restart.</p>';return}
+  const freq={};all.join(' ').toLowerCase().match(/[a-z]{4,}/g)?.forEach(w=>freq[w]=(freq[w]||0)+1);
+  const score=l=>{const w=l.toLowerCase().match(/[a-z]{4,}/g)||[];return w.reduce((n,x)=>n+freq[x],0)/(w.length+3)};
+  const ABOUT={Education:'your studies, such as marks or results',Finance:'money, such as a payment or a bill',Certificates:'something you have completed or achieved',Projects:'a project: what it does and how it works',Personal:'your personal details or cover'};
+  const clean=l=>easy(l).replace(/^(abstract|overview|objective|goal|conclusion|methodology|method)\s*:\s*/i,'');
+  const isFact=l=>/\d{1,2}[\/.-]\d{1,2}[\/.-]\d{4}|number|amount|rs |valid|expir|grade|gpa/i.test(l);
+  const facts=all.filter(isFact).slice(0,3).map(clean);
+  const rest=all.slice(1).filter(l=>!isFact(l)), top=[...rest].sort((a,b)=>score(b)-score(a)).slice(0,3);
+  const joins=['First, ','Next, ','Also, '];
+  const points=rest.filter(l=>top.includes(l)).map((l,i)=>joins[i]+clean(l));
+  const about=`This document is called "${all[0].replace(/\.$/,'')}". It is about ${ABOUT[cat]||'the topic below'}.`;
+  lines=[about,'Here is what it says, in short.',...points];
+  if(facts.length)lines.push('Please remember these details.',...facts);
+  const span=(t,i)=>`<span id="s${i}">${esc(t)}</span>`;let i=0;
+  const head=span(lines[i],i++), h1=span(lines[i],i++), list=points.map(t=>`<li>${span(t,i++)}</li>`).join('');
+  const h2=facts.length?span(lines[i],i++):'', fl=facts.map(t=>`<li>${span(t,i++)}</li>`).join('');
+  document.querySelectorAll('.book').forEach(e=>e.style.background=e.getAttribute('onclick')==`summarise(${id})`?'var(--line)':'');
+  $('summary').innerHTML=`<div class="player"><button class="orb" onclick="playAudio()" title="Read aloud" aria-label="Read aloud">▶</button><button class="orb" onclick="synth.paused?synth.resume():synth.pause()" title="Pause or resume" aria-label="Pause or resume">⏯</button><button class="orb" onclick="stopAudio()" title="Stop" aria-label="Stop">⏹</button><button class="orb x" onclick="closeDesk()" title="Close" aria-label="Close">✕</button><label>Speed <select id="rate"><option value="0.8">Slow</option><option value="1" selected>Normal</option><option value="1.25">Fast</option></select></label></div><article class="paper"><h2>${esc(d.name)}</h2><p>${head}</p><h3>${h1}</h3><ul>${list}</ul>${facts.length?`<h3>${h2}</h3><ul>${fl}</ul>`:''}<div class="row"><button onclick="readDocs(${id})">Read the full text</button><button onclick="ask(${id},'Explain this whole document in very simple English with short points')">Explain with AI</button><a href="/api/audio/${id}">Download audio</a></div></article>`;
+}
+function stopAudio(){synth.cancel();document.querySelectorAll('.now').forEach(e=>e.classList.remove('now'))}
+function playAudio(){stopAudio();lines.forEach((t,i)=>{const u=new Utter(t);u.lang='en-IN';u.rate=+$('rate').value;u.onstart=()=>$('s'+i)?.classList.add('now');u.onend=()=>$('s'+i)?.classList.remove('now');synth.speak(u)})}
+load();
+</script></body></html>

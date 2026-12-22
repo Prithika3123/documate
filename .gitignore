@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+venv/
+.venv/
+uploads/
+smartdoc.db
+secret.key
+.DS_Store
+.env
+.netlify/
