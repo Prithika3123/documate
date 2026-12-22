@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>DOCUMATE — Intelligent Document Assistant</title>
+  <meta name="description" content="Organize, classify, search, summarize, and track expiry dates for your documents right in your browser.">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%231d2b64'/><text x='50%' y='58%' font-size='54' text-anchor='middle' dominant-baseline='middle'>📄</text></svg>">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <!-- Auth Screen -->
+  <section id="loginWrap" class="auth-wrap" hidden>
+    <form id="login" class="auth-card">
+      <div class="brand-mark">
+        <span class="brand-badge">D</span>
+        <span>DOCUMATE</span>
+      </div>
+      <p class="auth-sub">Store, classify, search, and ask questions about your documents — privately in your browser.</p>
+      <div id="authErr" class="auth-err" hidden></div>
+      <input id="email" type="email" placeholder="Email address" autocomplete="email" required>
+      <input id="pw" type="password" placeholder="Password (8+ characters)" autocomplete="current-password" required minlength="8">
+      <div class="auth-actions">
+        <button type="submit" value="login" class="primary">Log in</button>
+        <button type="submit" value="register">Create account</button>
+      </div>
+      <div class="auth-divider">or explore instantly</div>
+      <button type="button" id="demoBtn" class="demo-btn">✨ Try Demo with 6 Sample Documents</button>
+      <p class="auth-note">🔒 <strong>Privacy first:</strong> This web edition stores accounts and uploaded files locally in your browser (IndexedDB). Nothing is uploaded to a server unless you enable optional Gemini AI with your own key.</p>
+    </form>
+  </section>
+
+  <!-- Mobile Top Bar -->
+  <header id="mobileBar" class="mobile-bar" hidden>
+    <button type="button" id="menuBtn" class="btn-sm" aria-label="Open menu">☰ Menu</button>
+    <strong class="brand-mark" style="font-size:16px"><span class="brand-badge" style="width:28px;height:28px;font-size:14px">D</span> DOCUMATE</strong>
+    <button type="button" id="themeBtnMobile" class="btn-sm" aria-label="Toggle theme">🌓</button>
+  </header>
+  <div id="backdrop" class="sidebar-backdrop"></div>
+
+  <!-- App Shell -->
+  <div id="app" hidden>
+    <aside id="sidebar">
+      <div class="aside-head">
+        <div class="brand-mark" style="font-size:17px">
+          <span class="brand-badge" style="width:32px;height:32px;font-size:15px">D</span>
+          <span>DOCUMATE</span>
+        </div>
+        <button type="button" id="closeMenuBtn" class="ghost btn-sm" hidden aria-label="Close menu">✕</button>
+      </div>
+
+      <button class="nav-btn active" data-nav="all" onclick="view({})">📄 All documents</button>
+      <button class="nav-btn" data-nav="fav" onclick="view({fav:1})">⭐ Favourites</button>
+      <button class="nav-btn" onclick="handleLoadSamples()">➕ Add sample documents</button>
+
+      <div class="nav-section">Tools</div>
+      <button class="nav-btn" data-page="assistant" onclick="go('assistant')">🤖 AI assistant</button>
+      <button class="nav-btn" data-page="search" onclick="go('search')">🔍 Smart search</button>
+      <button class="nav-btn" data-page="classes" onclick="go('classes')">🗂️ Auto classification</button>
+      <button class="nav-btn" data-page="dupes" onclick="go('dupes')">♊ Duplicates</button>
+      <button class="nav-btn" data-page="radar" onclick="go('radar')">📡 Expiry radar</button>
+      <button class="nav-btn" data-page="reminders" onclick="go('reminders')">🔔 Expiry reminders</button>
+      <button class="nav-btn" data-page="reader" onclick="go('reader')">📖 File reader</button>
+
+      <div class="nav-section">Folders</div>
+      <button class="nav-btn" onclick="newFolder()">+ New folder</button>
+      <div id="folders" class="folder-tree"></div>
+
+      <div class="aside-foot">
+        <div id="userEmail" class="user-pill"></div>
+        <button class="nav-btn" onclick="openAiSettings()">🔑 Gemini AI settings</button>
+        <button class="nav-btn" onclick="toggleTheme()">🌓 Light / dark</button>
+        <button class="nav-btn" onclick="doLogout()">🚪 Log out</button>
+      </div>
+    </aside>
+
+    <main>
+      <div id="uploadStatus" class="status-banner" hidden></div>
+
+      <!-- Search Bar -->
+      <div class="row top">
+        <input id="q" placeholder="Ask: What is my CGPA in marksheet?" autocomplete="off">
+        <button class="primary" onclick="search()">Search</button>
+        <button class="orb" onclick="voice('q',search,this)" title="Speak to search" aria-label="Speak to search">🎤</button>
+      </div>
+
+      <!-- Home Hero -->
+      <section class="home docs">
+        <h1>Ask your documents anything</h1>
+        <p>Type or speak a question above, upload your files below, or try one of these.</p>
+        <div class="row">
+          <button class="chip" onclick="tryAsk('What is my CGPA in marksheet?')">What is my CGPA in marksheet?</button>
+          <button class="chip" onclick="tryAsk('Registration number in ID card')">Registration number in ID card</button>
+          <button class="chip" onclick="tryAsk('Summarize my project report')">Summarize my project report</button>
+        </div>
+      </section>
+
+      <!-- Feature Tiles -->
+      <div class="tiles docs">
+        <button onclick="go('assistant')"><i>🤖</i><b>Ask AI</b><span>Get answers without opening files</span></button>
+        <button onclick="go('reader')"><i>📖</i><b>File reader</b><span>Read or listen to any file</span></button>
+        <button onclick="go('radar')"><i>📡</i><b>Expiry radar</b><span>See what expires soon</span></button>
+        <button onclick="go('dupes')"><i>♊</i><b>Duplicates</b><span>Spot repeated files</span></button>
+      </div>
+
+      <!-- Smart Search Results -->
+      <div class="search" hidden>
+        <div class="page-head"><h3>Smart search</h3></div>
+        <p style="margin-top:0;color:var(--soft)">Ask a full question, such as "What is my CGPA in marksheet?" You get the answer first, then matching files.</p>
+        <div id="found"></div>
+      </div>
+
+      <!-- Filters -->
+      <div class="row docs">
+        <select id="ext" aria-label="Filter by file type"><option value="">Any type</option></select>
+        <select id="category" aria-label="Filter by category"><option value="">Any category</option></select>
+        <label style="color:var(--soft);font-size:13.5px;display:inline-flex;align-items:center;gap:6px">Since <input type="date" id="since"></label>
+        <button class="btn-sm ghost" onclick="clearFilters()">Clear filters</button>
+      </div>
+
+      <!-- Stats -->
+      <div class="stats docs" id="stats"></div>
+
+      <!-- Upload Drop Zone -->
+      <label class="docs" id="drop">
+        <strong>⬆ Drop files here or click to upload</strong>
+        <small>Supports PDF, DOCX, DOC, TXT, JPG, PNG, and ZIP (up to 16 MB each)</small>
+        <input type="file" id="pick" multiple hidden accept=".zip,.pdf,.doc,.docx,.txt,.jpg,.jpeg,.png">
+      </label>
+
+      <!-- Expiry Reminders -->
+      <div class="reminders" hidden>
+        <div class="page-head"><h3>Expiry reminders</h3></div>
+        <div class="row">
+          <label>Remind me
+            <select id="lead">
+              <option value="7">7</option>
+              <option value="15">15</option>
+              <option value="30" selected>30</option>
+              <option value="60">60</option>
+            </select> days before expiry
+          </label>
+        </div>
+        <div class="row">
+          <button class="primary" onclick="notifyOn()">🔔 Turn on notifications</button>
+          <button onclick="testNote()">Send a test notification</button>
+          <small class="nstat" style="color:var(--soft)"></small>
+        </div>
+        <div id="due"></div>
+      </div>
+
+      <!-- File Reader / Reading Desk -->
+      <div class="reader" hidden>
+        <div class="hero">
+          <h2>Reading desk</h2>
+          <p>Pick any file: PDF, Word, text, photo, or zip. See the main points in simple words, or sit back and listen.</p>
+          <div class="row" style="margin-bottom:0">
+            <button onclick="$('pick').click()">⬆ Upload any file</button>
+            <button onclick="readDocs()">Read all files</button>
+          </div>
+        </div>
+        <div class="desk">
+          <div id="pdfs" class="shelf"></div>
+          <div id="summary"><p class="paper">Choose a document from your shelf to start.</p></div>
+        </div>
+      </div>
+
+      <!-- AI Assistant -->
+      <div class="assistant" hidden>
+        <div class="page-head">
+          <h3>AI document assistant</h3>
+          <button class="btn-sm" onclick="openAiSettings()">🔑 Gemini API settings</button>
+        </div>
+        <p style="margin-top:0;color:var(--soft)">Type a document name or a question. Instant answers come straight from your files; add a Gemini API key for full AI Q&amp;A.</p>
+        <div class="row">
+          <select id="who" aria-label="Target document"></select>
+          <input id="ques" style="flex:1;min-width:180px" placeholder="What is my CGPA in 2nd sem marksheet?">
+          <button class="primary" onclick="askAll()">Ask</button>
+          <button class="orb" onclick="voice('ques',askAll,this)" title="Speak your question" aria-label="Speak your question">🎤</button>
+        </div>
+        <div id="chat"></div>
+      </div>
+
+      <!-- Auto Classification -->
+      <div class="classes" hidden>
+        <div class="page-head"><h3>Automatic classification</h3></div>
+        <p style="margin-top:0;color:var(--soft)">Each upload is automatically sorted by the words inside it.</p>
+        <div id="groups"></div>
+      </div>
+
+      <!-- Duplicates -->
+      <div class="dupes" hidden>
+        <div class="page-head"><h3>Duplicate documents</h3></div>
+        <div id="dups"></div>
+      </div>
+
+      <!-- Expiry Radar -->
+      <div class="radar" hidden>
+        <div class="page-head"><h3>Expiry radar</h3></div>
+        <div class="row">
+          <button class="primary" onclick="notifyOn()">🔔 Turn on notifications</button>
+          <button onclick="testNote()">Send a test notification</button>
+          <small class="nstat" style="color:var(--soft)"></small>
+        </div>
+        <div id="radar"></div>
+      </div>
+
+      <!-- Document List & Charts -->
+      <div class="docs search" id="list"></div>
+      <div class="charts docs" id="charts"></div>
+    </main>
+  </div>
+
+  <script src="./samples-data.js"></script>
+  <script src="./engine.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
